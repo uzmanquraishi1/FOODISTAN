@@ -226,30 +226,30 @@ function displayFoodItems() {
     foodCard.className = "food-card";
 
     foodCard.innerHTML = `
-            <img
-                src="${item.image}"
-                alt="${item.name}"
-                onerror="this.src='https://placehold.co/400x250?text=Food'"
-            >
+      <img
+        src="${item.image}"
+        alt="${item.name}"
+        onerror="this.src='https://placehold.co/400x250?text=Food'"
+      >
 
-            <div class="food-info">
-                <h3>${item.name}</h3>
+      <div class="food-info">
+        <h3>${item.name}</h3>
 
-                <p>${item.description}</p>
+        <p>${item.description}</p>
 
-                <div class="food-price">
-                    ₹${item.price}
-                </div>
+        <div class="food-price">
+          ₹${item.price}
+        </div>
 
-                <button
-                    class="add-btn"
-                    data-id="${item.id}"
-                    ${isProcessing ? "disabled" : ""}
-                >
-                    Add to Cart
-                </button>
-            </div>
-        `;
+        <button
+          class="add-btn"
+          data-id="${item.id}"
+          ${isProcessing ? "disabled" : ""}
+        >
+          Add to Cart
+        </button>
+      </div>
+    `;
 
     foodContainer.appendChild(foodCard);
   });
@@ -315,10 +315,10 @@ function renderCart() {
 
   if (cart.length === 0) {
     cartItemsContainer.innerHTML = `
-            <p class="empty-cart">
-                Your cart is empty.
-            </p>
-        `;
+      <p class="empty-cart">
+        Your cart is empty.
+      </p>
+    `;
   }
 
   cart.forEach((item) => {
@@ -327,43 +327,43 @@ function renderCart() {
     cartItem.className = "cart-item";
 
     cartItem.innerHTML = `
-            <div>
-                <h4>${item.name}</h4>
+      <div>
+        <h4>${item.name}</h4>
 
-                <p>₹${item.price} × ${item.quantity}</p>
-            </div>
+        <p>₹${item.price} × ${item.quantity}</p>
+      </div>
 
-            <div class="quantity-controls">
+      <div class="quantity-controls">
 
-                <button
-                    data-action="decrease"
-                    data-id="${item.id}"
-                    ${isProcessing ? "disabled" : ""}
-                >
-                    −
-                </button>
+        <button
+          data-action="decrease"
+          data-id="${item.id}"
+          ${isProcessing ? "disabled" : ""}
+        >
+          −
+        </button>
 
-                <span>${item.quantity}</span>
+        <span>${item.quantity}</span>
 
-                <button
-                    data-action="increase"
-                    data-id="${item.id}"
-                    ${isProcessing ? "disabled" : ""}
-                >
-                    +
-                </button>
+        <button
+          data-action="increase"
+          data-id="${item.id}"
+          ${isProcessing ? "disabled" : ""}
+        >
+          +
+        </button>
 
-                <button
-                    class="remove-btn"
-                    data-action="remove"
-                    data-id="${item.id}"
-                    ${isProcessing ? "disabled" : ""}
-                >
-                    Remove
-                </button>
+        <button
+          class="remove-btn"
+          data-action="remove"
+          data-id="${item.id}"
+          ${isProcessing ? "disabled" : ""}
+        >
+          Remove
+        </button>
 
-            </div>
-        `;
+      </div>
+    `;
 
     cartItemsContainer.appendChild(cartItem);
   });
@@ -445,6 +445,7 @@ function updateCartSummary() {
   placeOrderBtn.disabled = cart.length === 0 || isProcessing;
 
   const paymentMethod = getSelectedPaymentMethod();
+
   const needsTestResult = paymentMethod === "UPI" || paymentMethod === "Card";
 
   paymentBtn.disabled =
@@ -461,7 +462,6 @@ function updateCartSummary() {
 function proceedToCheckout() {
   if (cart.length === 0) {
     alert("Your cart is empty!");
-
     return;
   }
 
@@ -494,12 +494,14 @@ paymentOptions.forEach((option) => {
     }
 
     paymentStatus.textContent = "";
+
     updateCartSummary();
   });
 });
 
 paymentTestResult.addEventListener("change", () => {
   paymentStatus.textContent = "";
+
   updateCartSummary();
 });
 
@@ -631,7 +633,7 @@ function savePaymentAttempt(paymentMethod, status) {
   const attempt = {
     id: now,
     items: attemptedItems,
-    total: subtotal + DELIVERY_FEE,
+    total: subtotal + (attemptedItems.length > 0 ? DELIVERY_FEE : 0),
     date: new Date(now).toLocaleString(),
     paymentMethod: paymentMethod,
     paymentStatus: status,
@@ -642,7 +644,9 @@ function savePaymentAttempt(paymentMethod, status) {
   orderHistory.unshift(attempt);
 
   saveData();
+
   displayOrderHistory();
+
   updateOrderStatusMessage();
 }
 
@@ -652,13 +656,17 @@ function savePaymentAttempt(paymentMethod, status) {
 
 async function createOrder(paymentMethod, testResult) {
   if (cart.length === 0 || isProcessing) return;
+
   if (!paymentMethod) return;
 
   isProcessing = true;
+
   paymentBtn.textContent = "Processing...";
 
   updateCartSummary();
+
   displayFoodItems();
+
   renderCart();
 
   paymentStatus.textContent =
@@ -666,77 +674,130 @@ async function createOrder(paymentMethod, testResult) {
       ? "Confirming your order..."
       : "Processing your payment...";
 
+  let result;
+
+  // STEP 1: PROCESS PAYMENT
+
   try {
-    const result = await processOrder(paymentMethod, testResult);
-
-    if (result === "PENDING") {
-      savePaymentAttempt(paymentMethod, "Pending");
-      paymentStatus.textContent =
-        "⏳ Payment is pending. Your order has not been confirmed.";
-      return;
-    }
-
-    const orderedItems = cart.map((item) => ({ ...item }));
-
-    const subtotal = orderedItems.reduce(
-      (total, item) => total + item.price * item.quantity,
-      0,
-    );
-
-    const now = Date.now();
-
-    const newOrder = {
-      id: now,
-      items: orderedItems,
-      total: subtotal + DELIVERY_FEE,
-      date: new Date(now).toLocaleString(),
-      paymentMethod: paymentMethod,
-      paymentStatus:
-        paymentMethod === "COD" ? "Pending (Cash on Delivery)" : "Paid",
-      status: "Preparing",
-      cancelUntil: now + CANCELLATION_TIME,
-      deliveryAt: now + CANCELLATION_TIME + DELIVERY_TIME,
-    };
-
-    orderHistory.unshift(newOrder);
-    cart = [];
-
-    paymentOptions.forEach((option) => {
-      option.checked = false;
-    });
-
-    paymentTestResult.value = "";
-    paymentTestPanel.hidden = true;
-
-    saveData();
-    renderCart();
-    displayOrderHistory();
-    scheduleOrder(newOrder);
-    updateOrderStatusMessage();
-
-    paymentStatus.textContent =
-      paymentMethod === "COD"
-        ? "🎉 Order confirmed! Pay when your order arrives."
-        : "✅ Payment successful! Your order is confirmed.";
-
-    document.getElementById("orders").scrollIntoView({
-      behavior: "smooth",
-    });
+    result = await processOrder(paymentMethod, testResult);
   } catch (error) {
-    console.error("Order processing error:", error);
+    console.error("Payment error:", error);
+
+    // Save only an actual failed payment attempt
 
     savePaymentAttempt(paymentMethod, "Failed");
 
     paymentStatus.textContent =
       "❌ Payment failed. Your order was not confirmed. You can try again.";
-  } finally {
+
     isProcessing = false;
+
     paymentBtn.textContent = "Confirm Payment";
 
     displayFoodItems();
+
     renderCart();
+
     updateCartSummary();
+
+    return;
   }
+
+  // STEP 2: HANDLE PENDING PAYMENT
+
+  if (result === "PENDING") {
+    savePaymentAttempt(paymentMethod, "Pending");
+
+    paymentStatus.textContent =
+      "⏳ Payment is pending. Your order has not been confirmed.";
+
+    isProcessing = false;
+
+    paymentBtn.textContent = "Confirm Payment";
+
+    displayFoodItems();
+
+    renderCart();
+
+    updateCartSummary();
+
+    return;
+  }
+
+  // STEP 3: CREATE ORDER AFTER SUCCESS
+
+  const orderedItems = cart.map((item) => ({ ...item }));
+
+  const subtotal = orderedItems.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0,
+  );
+
+  const now = Date.now();
+
+  const newOrder = {
+    id: now,
+    items: orderedItems,
+    total: subtotal + DELIVERY_FEE,
+    date: new Date(now).toLocaleString(),
+    paymentMethod: paymentMethod,
+
+    paymentStatus:
+      paymentMethod === "COD" ? "Pending (Cash on Delivery)" : "Paid",
+
+    status: "Preparing",
+
+    cancelUntil: now + CANCELLATION_TIME,
+
+    deliveryAt: now + CANCELLATION_TIME + DELIVERY_TIME,
+  };
+
+  orderHistory.unshift(newOrder);
+
+  cart = [];
+
+  // Reset payment selection
+
+  paymentOptions.forEach((option) => {
+    option.checked = false;
+  });
+
+  paymentTestResult.value = "";
+
+  paymentTestPanel.hidden = true;
+
+  // Save confirmed order
+
+  saveData();
+
+  renderCart();
+
+  displayOrderHistory();
+
+  scheduleOrder(newOrder);
+
+  updateOrderStatusMessage();
+
+  paymentStatus.textContent =
+    paymentMethod === "COD"
+      ? "🎉 Order confirmed! Pay when your order arrives."
+      : "✅ Payment successful! Your order is confirmed.";
+
+  document.getElementById("orders").scrollIntoView({
+    behavior: "smooth",
+  });
+
+  // STEP 4: FINISH PROCESSING
+
+  isProcessing = false;
+
+  paymentBtn.textContent = "Confirm Payment";
+
+  displayFoodItems();
+
+  renderCart();
+
+  updateCartSummary();
 }
 
 // ==========================================
@@ -777,11 +838,10 @@ paymentBtn.addEventListener("click", makePayment);
 function cancelOrder(orderId) {
   const order = orderHistory.find((item) => item.id === orderId);
 
-  if (!order) return;
+  if (!order || order.isPaymentAttempt) return;
 
   if (order.status !== "Preparing" || Date.now() >= order.cancelUntil) {
     alert("Sorry! The cancellation time for this order has expired.");
-
     return;
   }
 
@@ -795,7 +855,7 @@ function cancelOrder(orderId) {
 
   order.cancelledAt = Date.now();
 
-  // Refund simulation for UPI and Card payments
+  // Refund simulation for UPI and Card
 
   if (order.paymentMethod === "UPI" || order.paymentMethod === "Card") {
     order.paymentStatus = "Refunded";
@@ -825,15 +885,17 @@ function displayOrderHistory() {
 
   if (orderHistory.length === 0) {
     orderHistoryContainer.innerHTML = `
-            <p class="empty-history">
-                No orders placed yet.
-            </p>
-        `;
+      <p class="empty-history">
+        No orders placed yet.
+      </p>
+    `;
+
     return;
   }
 
   orderHistory.forEach((order) => {
     const orderCard = document.createElement("div");
+
     orderCard.className = "order-card";
 
     const itemNames = order.items
@@ -843,6 +905,7 @@ function displayOrderHistory() {
     const statusClass = order.status.toLowerCase().replaceAll(" ", "-");
 
     const paymentStatus = order.paymentStatus || "Not Available";
+
     let paymentClass = "payment-status-pending";
 
     if (paymentStatus.startsWith("Paid")) {
@@ -864,44 +927,56 @@ function displayOrderHistory() {
       Date.now() < order.cancelUntil
     ) {
       cancellationSection = `
-                <p class="cancel-countdown">
-                    Cancellation available for:
-                    <span data-countdown-id="${order.id}"></span>
-                </p>
+        <p class="cancel-countdown">
+          Cancellation available for:
+          <span data-countdown-id="${order.id}"></span>
+        </p>
 
-                <button
-                    class="cancel-order-btn"
-                    data-cancel-id="${order.id}"
-                >
-                    Cancel Order
-                </button>
-            `;
+        <button
+          class="cancel-order-btn"
+          data-cancel-id="${order.id}"
+        >
+          Cancel Order
+        </button>
+      `;
     }
 
     orderCard.innerHTML = `
-            <h3>${order.isPaymentAttempt ? "Payment Attempt" : "Order"} #${order.id}</h3>
+      <h3>
+        ${order.isPaymentAttempt ? "Payment Attempt" : "Order"}
+        #${order.id}
+      </h3>
 
-            <p><strong>Items:</strong> ${itemNames}</p>
-            <p><strong>Total:</strong> ₹${order.total}</p>
-            <p><strong>Date:</strong> ${order.date}</p>
-            <p><strong>Payment Method:</strong> ${order.paymentMethod || "Not Available"}</p>
+      <p><strong>Items:</strong> ${itemNames}</p>
 
-            <p>
-                <strong>Payment Status:</strong>
-                <span class="payment-status ${paymentClass}">
-                    ${paymentStatus}
-                </span>
-            </p>
+      <p><strong>Total:</strong> ₹${order.total}</p>
 
-            <p>
-                <strong>${order.isPaymentAttempt ? "Attempt Status" : "Order Status"}:</strong>
-                <span class="order-status-${statusClass}">
-                    ${order.status}
-                </span>
-            </p>
+      <p><strong>Date:</strong> ${order.date}</p>
 
-            ${cancellationSection}
-        `;
+      <p>
+        <strong>Payment Method:</strong>
+        ${order.paymentMethod || "Not Available"}
+      </p>
+
+      <p>
+        <strong>Payment Status:</strong>
+        <span class="payment-status ${paymentClass}">
+          ${paymentStatus}
+        </span>
+      </p>
+
+      <p>
+        <strong>
+          ${order.isPaymentAttempt ? "Attempt Status" : "Order Status"}:
+        </strong>
+
+        <span class="order-status-${statusClass}">
+          ${order.status}
+        </span>
+      </p>
+
+      ${cancellationSection}
+    `;
 
     orderHistoryContainer.appendChild(orderCard);
   });
@@ -974,7 +1049,8 @@ function restoreOrders() {
   const now = Date.now();
 
   orderHistory.forEach((order) => {
-    // Payment attempts are not confirmed orders and have no timers.
+    // Payment attempts are not confirmed orders
+
     if (order.isPaymentAttempt) {
       return;
     }

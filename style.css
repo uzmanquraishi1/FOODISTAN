@@ -1,5 +1,6 @@
+
 /* ==========================================
-   GLOBAL STYLING
+   FOODISTAN - GLOBAL STYLING
 ========================================== */
 
 * {
@@ -78,19 +79,15 @@ footer {
 
 .hero {
   min-height: 90vh;
-
   background:
     linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
     url("foodistan-hero.png");
-
   background-size: cover;
   background-position: center;
-
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-
   text-align: center;
   color: white;
   padding: 30px 20px;
@@ -237,7 +234,7 @@ footer {
   font-weight: bold;
 }
 
-.add-btn:hover {
+.add-btn:hover:not(:disabled) {
   background-color: #e68900;
 }
 
@@ -289,7 +286,7 @@ footer {
   border-radius: 5px;
 }
 
-.quantity-controls button:hover {
+.quantity-controls button:hover:not(:disabled) {
   background-color: #e68900;
 }
 
@@ -297,7 +294,7 @@ footer {
   background-color: #dc3545;
 }
 
-.quantity-controls .remove-btn:hover {
+.quantity-controls .remove-btn:hover:not(:disabled) {
   background-color: #b02a37;
 }
 
@@ -340,7 +337,7 @@ footer {
 }
 
 .order-btn:hover:not(:disabled) {
-  background-color: #218838;
+  background-color: #19692c;
   transform: translateY(-2px);
 }
 
@@ -560,6 +557,16 @@ footer {
   font-weight: bold;
 }
 
+.order-status-payment-failed {
+  color: #dc3545;
+  font-weight: bold;
+}
+
+.order-status-payment-pending {
+  color: #e68900;
+  font-weight: bold;
+}
+
 /* ==========================================
    PAYMENT STATUS COLORS
 ========================================== */
@@ -596,16 +603,6 @@ footer {
 .payment-status-failed {
   background-color: #fce8e8;
   color: #dc3545;
-}
-
-.order-status-payment-failed {
-  color: #dc3545;
-  font-weight: bold;
-}
-
-.order-status-payment-pending {
-  color: #e68900;
-  font-weight: bold;
 }
 
 /* ==========================================
@@ -718,8 +715,6 @@ footer {
 }
 
 @media (max-width: 650px) {
-  /* Navbar */
-
   .navbar {
     height: auto;
     min-height: 80px;
@@ -739,8 +734,6 @@ footer {
     padding-bottom: 10px;
   }
 
-  /* Hero */
-
   .hero {
     min-height: 400px;
   }
@@ -753,8 +746,6 @@ footer {
     font-size: 16px;
   }
 
-  /* Sections */
-
   .section {
     padding: 45px 5%;
   }
@@ -762,8 +753,6 @@ footer {
   .section h2 {
     font-size: 26px;
   }
-
-  /* Food menu */
 
   .food-container {
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -778,8 +767,6 @@ footer {
     padding: 12px;
   }
 
-  /* Cart */
-
   .cart-item {
     flex-direction: column;
     align-items: flex-start;
@@ -793,8 +780,6 @@ footer {
     text-align: center;
   }
 
-  /* Checkout */
-
   .checkout-container {
     grid-template-columns: 1fr;
     gap: 20px;
@@ -804,8 +789,6 @@ footer {
   .payment-methods {
     padding: 20px;
   }
-
-  /* Orders */
 
   .order-card {
     padding: 18px;
